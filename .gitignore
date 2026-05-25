@@ -23,6 +23,7 @@
 *.dll
 *.so.*
 
+build/obj
 
 # Fortran module files
 *.mod
@@ -38,11 +39,6 @@
 *.exe
 *.out
 *.app
-
-# Build directories
-build/
-Build/
-build-*/
 
 # CMake generated files
 CMakeFiles/
@@ -67,3 +63,5 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+.DS_Store
+
