@@ -24,6 +24,7 @@
 *.so.*
 
 build/obj
+build/img
 
 # Fortran module files
 *.mod
