@@ -4,7 +4,6 @@ Module.onRuntimeInitialized = function() {
     _imgExtInitializeBuffer();
     // const data = new Uint8Array([10, 20, 31, 42]);
     // Module.HEAPU8.set( data,ptr);
-    DownloadPng();
     ExecuteDecode();
 };
 
@@ -13,14 +12,28 @@ async function ExecuteDecode(){
     let imgExtLength = imgExts.length;
     for(let i = 0; i < imgExtLength; ++i ){
         let imgExt = imgExts[i];
-        window.alert(imgExt.dataset.src);
+        // window.alert(imgExt.dataset.src);
         const response = await fetch(imgExt.dataset.src);
+        if (!response.ok) {
+            console.warn("response error " + imgExt.dataset.src);
+            continue;
+        }
+        const bin = await response.arrayBuffer(); // ArrayBufferとして取得
+        DecodeImage(bin);
     }
 
 }
 
+function DecodeImage(bin){
+    const uint8Array = new Uint8Array(bin);
+    const writePtr = _imgExtGetWritePtr();
+    Module.HEAPU8.set( uint8Array,writePtr )
+    console.log("size " + uint8Array.length );
+}
+
+/**
 async function DownloadPng(){
-    const response = await fetch("img/onepiece01_luffy.png");
+    const response = await fetch("img/test.png");
 
     if (!response.ok) {
         throw new Error(`レスポンスステータス: ${response.status}`);
@@ -43,4 +56,4 @@ async function DownloadPng(){
 
     imgTag.setAttribute("src",srcData);
     tag.appendChild(imgTag);
-}
+} */
