@@ -12,23 +12,47 @@ async function ExecuteDecode(){
     let imgExtLength = imgExts.length;
     for(let i = 0; i < imgExtLength; ++i ){
         let imgExt = imgExts[i];
+        if(imgExt.tagName.toUpperCase() != "IMG"){
+            return;
+        }
         // window.alert(imgExt.dataset.src);
-        const response = await fetch(imgExt.dataset.src);
+        const srcPath = imgExt.dataset.src;
+        const response = await fetch(srcPath);
         if (!response.ok) {
             console.warn("response error " + imgExt.dataset.src);
             continue;
         }
         const bin = await response.arrayBuffer(); // ArrayBufferとして取得
-        DecodeImage(bin);
+        DecodeImage(bin,imgExt);
     }
 
 }
 
-function DecodeImage(bin){
+function DecodeImage(bin,imgExt){
     const uint8Array = new Uint8Array(bin);
+    // Copy to buffer
     const writePtr = _imgExtGetWritePtr();
     Module.HEAPU8.set( uint8Array,writePtr )
-    console.log("size " + uint8Array.length );
+    // read header
+    if( !_imgExtReadImageHeader()){
+        console.warn(imgExt.dataset.src + " can not read ImageHeader");
+        return;
+    }
+    // Decode Image
+    _imgExtDecodeImage();
+    // generate PNG
+    const pngSize = _imgExtCreatePngFromRGBAData();
+    let base64Size = _imgExtBase64Size(pngSize);
+
+    const resultPtr = _imgExtBase64Execute(pngSize);
+    let resultArray = new Uint8Array(Module.HEAPU8.buffer, resultPtr, base64Size);
+
+    const text = new TextDecoder().decode(resultArray);
+    let srcData = "data:image/png;base64," + text;
+
+
+    imgExt.setAttribute("src",srcData);
+    console.log( imgExt.dataset.src + "::" + _imgExtGetCurrentImgWidth() + "x" + _imgExtGetCurrentImgHeight());
 }
 
 /**

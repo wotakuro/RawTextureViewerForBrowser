@@ -30,7 +30,8 @@ void DataUtility::CopyImageBlock(uint8_t *dest , const uint8_t* src,
     }
 }
 
-void DataUtility::DecodeAstc(int width,int height,int block_x,int block_y,uint8_t *dest,const uint8_t *srcData){
+void DataUtility::DecodeAstc(int width,int height,int reductionX,int reductionY,
+    int block_x,int block_y,uint8_t *dest,const uint8_t *srcData){
     uint8_t decompBuffer[12*12*4];
     int idx = 0;
     for(int yPos=0;yPos < height; yPos += block_y){

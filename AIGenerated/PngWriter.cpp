@@ -338,11 +338,4 @@ size_t CreatePngDataToMemory(void *dst,
     return writer.offset;
 }
 
-void CreatePngData(void *dst,
-                   size_t dstSize,
-                   void *src,
-                   int width,
-                   int height)
-{
-    (void)CreatePngDataToMemory(dst, dstSize, src, width, height);
-}
+

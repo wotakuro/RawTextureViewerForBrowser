@@ -1,5 +1,6 @@
 #include <stdio.h>
 
+
 # ifdef __EMSCRIPTEN__
 # include <emscripten.h>
 # else
@@ -15,6 +16,7 @@
 #include "Base64Encoder.h"
 #include "DataUtility.h"
 #include "textureFileFormats/TextureFileFormatSelector.h"
+#include "AIGenerated/PngWriter.h"
 
 
 static uint8_t *s_heapBuffer = nullptr;
@@ -24,6 +26,7 @@ static uint8_t s_buffer_is_A = 1;
 static IFileFormat *s_current_file = nullptr;
 
 
+const int s_BufferSize = 64 * 1024 * 1024;
 
 
 //
@@ -41,11 +44,10 @@ void SwapBuffer(uint8_t **output,uint8_t **input){
 
 // ------- emscripten output ------- //
 EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtInitializeBuffer(){
-    const int dataSize = 64 * 1024 * 1024;
-    s_heapBuffer = (uint8_t*)malloc( dataSize * 2 );
+    s_heapBuffer = (uint8_t*)malloc( s_BufferSize * 2 );
 
     s_bufferA = s_heapBuffer;
-    s_bufferB = s_bufferA + (dataSize);
+    s_bufferB = s_bufferA + (s_BufferSize);
     // emscripten_run_script("alert('Hello from WebAssembly!');");
 }
 
@@ -59,8 +61,17 @@ EXTERN_C uint8_t* EMSCRIPTEN_KEEPALIVE imgExtGetWritePtr(){
     return s_bufferA;
 }
 
+EXTERN_C const uint8_t* EMSCRIPTEN_KEEPALIVE imgExtGetCurrentBuffer(){
+    if(s_buffer_is_A){
+        return s_bufferA;
+    }
+    return s_bufferB;
+}
 
-EXTERN_C bool EMSCRIPTEN_KEEPALIVE imgExtReadImageHeader(const uint8_t* ptr){
+EXTERN_C bool EMSCRIPTEN_KEEPALIVE imgExtReadImageHeader(){
+    const uint8_t* ptr = imgExtGetCurrentBuffer();
+
+    // printf("%x %x %x %x \n" , *ptr , *(ptr+1) , *(ptr+2), *(ptr+3) );
     s_current_file = TextureFileFormatSelector::CreateFileFormat(ptr);
     if(!s_current_file){
         return false;
@@ -70,12 +81,33 @@ EXTERN_C bool EMSCRIPTEN_KEEPALIVE imgExtReadImageHeader(const uint8_t* ptr){
 }
 
 EXTERN_C void* EMSCRIPTEN_KEEPALIVE imgExtDecodeImage(){
+    if(!s_current_file){
+        return nullptr;
+    }
     uint8_t *input , *output;
     SwapBuffer(&output,&input);
-    // todo;
+    
+    int p1,p2;
+    IFileFormat::TextureFormat textureFormat = s_current_file->GetFormat(&p1,&p2);
+    switch(textureFormat){
+        case IFileFormat::TextureFormat::TextureASTC:
+            DataUtility::DecodeAstc( 
+                s_current_file->GetWidth(),s_current_file->GetHeight(),
+                1,1,
+                p1,p2,output,input);
+            break;
+        case IFileFormat::TextureFormat::TextureDXT1:
+            break;
+        case IFileFormat::TextureFormat::TextureDXT5:
+            break;
+        case IFileFormat::TextureFormat::TextureBC7:
+            break;
+        case IFileFormat::TextureFormat::TextureETC2:
+            break;
+    }
+
     return output;
 }
-
 
 
 
@@ -92,6 +124,17 @@ EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetCurrentImgHeight(){
     }
     return 0;
 }
+
+EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtCreatePngFromRGBAData(){
+    uint8_t *input , *output;
+    SwapBuffer(&output,&input);
+
+    int w = imgExtGetCurrentImgWidth();
+    int h = imgExtGetCurrentImgHeight();
+    size_t val = CreatePngDataToMemory( output , s_BufferSize,input, w,h);
+    return static_cast<int>(val);
+}
+
 
 // BASE64
 EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtBase64Size(int srcSize){

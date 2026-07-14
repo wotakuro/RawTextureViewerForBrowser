@@ -17,10 +17,4 @@ size_t CreatePngDataToMemory(void *dst,
                              int width,
                              int height);
 
-// Compatibility wrapper for the requested signature. Use GetPngDataSize before
-// calling, or CreatePngDataToMemory when the written byte count is needed.
-void CreatePngData(void *dst,
-                   size_t dstSize,
-                   void *src,
-                   int width,
-                   int height);
+

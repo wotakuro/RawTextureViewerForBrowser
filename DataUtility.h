@@ -23,5 +23,12 @@ public :
         int reductionX,int reductionY);
 
 
-    static void DecodeAstc(int width,int height,int block_x,int block_y,uint8_t *dest,const uint8_t *srcData);
+    static void DecodeAstc(int width,int height,int reductionX,int reductionY,
+        int block_x,int block_y,uint8_t *dest,const uint8_t *srcData);
+    static void DecodeDXT1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
+    static void DecodeDXT5();
+    static void DecodeBC7();
+    static void DecodeETC2_RGB();
+    static void DecodeETC2_RGBA1();
+    static void DecodeETC2_RGBA8();
 };
