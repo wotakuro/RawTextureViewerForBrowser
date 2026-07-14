@@ -914,19 +914,6 @@ async function createWasm() {
 
   
 
-  var __abort_js = () =>
-      abort('native code called abort()');
-
-  var abortOnCannotGrowMemory = (requestedSize) => {
-      abort(`Cannot enlarge memory arrays to size ${requestedSize} bytes (OOM). Either (1) compile with -sINITIAL_MEMORY=X with X higher than the current value ${HEAP8.length}, (2) compile with -sALLOW_MEMORY_GROWTH which allows increasing the size at runtime, or (3) if you want malloc to return NULL (0) instead of this abort, compile with -sABORTING_MALLOC=0`);
-    };
-  var _emscripten_resize_heap = (requestedSize) => {
-      var oldSize = HEAPU8.length;
-      // With CAN_ADDRESS_2GB or MEMORY64, pointers are already unsigned.
-      requestedSize >>>= 0;
-      abortOnCannotGrowMemory(requestedSize);
-    };
-
   var UTF8Decoder = globalThis.TextDecoder && new TextDecoder();
   
   var findStringEnd = (heapOrArray, idx, maxBytesToRead, ignoreNul) => {
@@ -1004,6 +991,22 @@ async function createWasm() {
       assert(typeof ptr == 'number', `UTF8ToString expects a number (got ${typeof ptr})`);
       return ptr ? UTF8ArrayToString(HEAPU8, ptr, maxBytesToRead, ignoreNul) : '';
     };
+  var ___assert_fail = (condition, filename, line, func) =>
+      abort(`Assertion failed: ${UTF8ToString(condition)}, at: ` + [filename ? UTF8ToString(filename) : 'unknown filename', line, func ? UTF8ToString(func) : 'unknown function']);
+
+  var __abort_js = () =>
+      abort('native code called abort()');
+
+  var abortOnCannotGrowMemory = (requestedSize) => {
+      abort(`Cannot enlarge memory arrays to size ${requestedSize} bytes (OOM). Either (1) compile with -sINITIAL_MEMORY=X with X higher than the current value ${HEAP8.length}, (2) compile with -sALLOW_MEMORY_GROWTH which allows increasing the size at runtime, or (3) if you want malloc to return NULL (0) instead of this abort, compile with -sABORTING_MALLOC=0`);
+    };
+  var _emscripten_resize_heap = (requestedSize) => {
+      var oldSize = HEAPU8.length;
+      // With CAN_ADDRESS_2GB or MEMORY64, pointers are already unsigned.
+      requestedSize >>>= 0;
+      abortOnCannotGrowMemory(requestedSize);
+    };
+
   var SYSCALLS = {
   varargs:undefined,
   getStr(ptr) {
@@ -1532,10 +1535,12 @@ function checkIncomingModuleAPI() {
 var _imgExtInitializeBuffer = Module['_imgExtInitializeBuffer'] = makeInvalidEarlyAccess('_imgExtInitializeBuffer');
 var _imgExgtDestroyBuffer = Module['_imgExgtDestroyBuffer'] = makeInvalidEarlyAccess('_imgExgtDestroyBuffer');
 var _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = makeInvalidEarlyAccess('_imgExtGetWritePtr');
+var _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = makeInvalidEarlyAccess('_imgExtGetCurrentBuffer');
 var _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = makeInvalidEarlyAccess('_imgExtReadImageHeader');
 var _imgExtDecodeImage = Module['_imgExtDecodeImage'] = makeInvalidEarlyAccess('_imgExtDecodeImage');
 var _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgWidth');
 var _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgHeight');
+var _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = makeInvalidEarlyAccess('_imgExtCreatePngFromRGBAData');
 var _imgExtBase64Size = Module['_imgExtBase64Size'] = makeInvalidEarlyAccess('_imgExtBase64Size');
 var _imgExtBase64Execute = Module['_imgExtBase64Execute'] = makeInvalidEarlyAccess('_imgExtBase64Execute');
 var _fflush = makeInvalidEarlyAccess('_fflush');
@@ -1555,10 +1560,12 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['imgExtInitializeBuffer'] != 'undefined', 'missing Wasm export: imgExtInitializeBuffer');
   assert(typeof wasmExports['imgExgtDestroyBuffer'] != 'undefined', 'missing Wasm export: imgExgtDestroyBuffer');
   assert(typeof wasmExports['imgExtGetWritePtr'] != 'undefined', 'missing Wasm export: imgExtGetWritePtr');
+  assert(typeof wasmExports['imgExtGetCurrentBuffer'] != 'undefined', 'missing Wasm export: imgExtGetCurrentBuffer');
   assert(typeof wasmExports['imgExtReadImageHeader'] != 'undefined', 'missing Wasm export: imgExtReadImageHeader');
   assert(typeof wasmExports['imgExtDecodeImage'] != 'undefined', 'missing Wasm export: imgExtDecodeImage');
   assert(typeof wasmExports['imgExtGetCurrentImgWidth'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgWidth');
   assert(typeof wasmExports['imgExtGetCurrentImgHeight'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgHeight');
+  assert(typeof wasmExports['imgExtCreatePngFromRGBAData'] != 'undefined', 'missing Wasm export: imgExtCreatePngFromRGBAData');
   assert(typeof wasmExports['imgExtBase64Size'] != 'undefined', 'missing Wasm export: imgExtBase64Size');
   assert(typeof wasmExports['imgExtBase64Execute'] != 'undefined', 'missing Wasm export: imgExtBase64Execute');
   assert(typeof wasmExports['fflush'] != 'undefined', 'missing Wasm export: fflush');
@@ -1575,10 +1582,12 @@ function assignWasmExports(wasmExports) {
   _imgExtInitializeBuffer = Module['_imgExtInitializeBuffer'] = createExportWrapper('imgExtInitializeBuffer', 0);
   _imgExgtDestroyBuffer = Module['_imgExgtDestroyBuffer'] = createExportWrapper('imgExgtDestroyBuffer', 1);
   _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = createExportWrapper('imgExtGetWritePtr', 0);
-  _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = createExportWrapper('imgExtReadImageHeader', 1);
+  _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = createExportWrapper('imgExtGetCurrentBuffer', 0);
+  _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = createExportWrapper('imgExtReadImageHeader', 0);
   _imgExtDecodeImage = Module['_imgExtDecodeImage'] = createExportWrapper('imgExtDecodeImage', 0);
   _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = createExportWrapper('imgExtGetCurrentImgWidth', 0);
   _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = createExportWrapper('imgExtGetCurrentImgHeight', 0);
+  _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = createExportWrapper('imgExtCreatePngFromRGBAData', 0);
   _imgExtBase64Size = Module['_imgExtBase64Size'] = createExportWrapper('imgExtBase64Size', 1);
   _imgExtBase64Execute = Module['_imgExtBase64Execute'] = createExportWrapper('imgExtBase64Execute', 1);
   _fflush = createExportWrapper('fflush', 1);
@@ -1595,6 +1604,8 @@ function assignWasmExports(wasmExports) {
 }
 
 var wasmImports = {
+  /** @export */
+  __assert_fail: ___assert_fail,
   /** @export */
   _abort_js: __abort_js,
   /** @export */
@@ -1725,23 +1736,47 @@ async function ExecuteDecode(){
     let imgExtLength = imgExts.length;
     for(let i = 0; i < imgExtLength; ++i ){
         let imgExt = imgExts[i];
+        if(imgExt.tagName.toUpperCase() != "IMG"){
+            return;
+        }
         // window.alert(imgExt.dataset.src);
-        const response = await fetch(imgExt.dataset.src);
+        const srcPath = imgExt.dataset.src;
+        const response = await fetch(srcPath);
         if (!response.ok) {
             console.warn("response error " + imgExt.dataset.src);
             continue;
         }
         const bin = await response.arrayBuffer(); // ArrayBufferとして取得
-        DecodeImage(bin);
+        DecodeImage(bin,imgExt);
     }
 
 }
 
-function DecodeImage(bin){
+function DecodeImage(bin,imgExt){
     const uint8Array = new Uint8Array(bin);
+    // Copy to buffer
     const writePtr = _imgExtGetWritePtr();
     Module.HEAPU8.set( uint8Array,writePtr )
-    console.log("size " + uint8Array.length );
+    // read header
+    if( !_imgExtReadImageHeader()){
+        console.warn(imgExt.dataset.src + " can not read ImageHeader");
+        return;
+    }
+    // Decode Image
+    _imgExtDecodeImage();
+    // generate PNG
+    const pngSize = _imgExtCreatePngFromRGBAData();
+    let base64Size = _imgExtBase64Size(pngSize);
+
+    const resultPtr = _imgExtBase64Execute(pngSize);
+    let resultArray = new Uint8Array(Module.HEAPU8.buffer, resultPtr, base64Size);
+
+    const text = new TextDecoder().decode(resultArray);
+    let srcData = "data:image/png;base64," + text;
+
+
+    imgExt.setAttribute("src",srcData);
+    console.log( imgExt.dataset.src + "::" + _imgExtGetCurrentImgWidth() + "x" + _imgExtGetCurrentImgHeight());
 }
 
 /**
