@@ -15,7 +15,7 @@ emcc -c 3rdParty/astc_decomp/astc_decomp.cpp -o build/obj/astc_decomp.o
 emcc -c textureFileFormats/TextureFileFormatSelector.cpp -o build/obj/TextureFileFormatSelector.o
 emcc -c textureFileFormats/FileFormatAstc.cpp -o build/obj/FileFormatAstc.o
 
-emcc -o build/index.html --shell-file template.html --post-js main.js \
+emcc -o build/img_ext.js --post-js main.js \
 -s EXPORTED_RUNTIME_METHODS="['HEAPU8']" -s INITIAL_HEAP=134217728 \
 build/obj/main.o \
 build/obj/astc_decomp.o \

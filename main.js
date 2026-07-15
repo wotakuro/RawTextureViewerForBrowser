@@ -40,6 +40,10 @@ function DecodeImage(bin,imgExt){
     }
     // Decode Image
     _imgExtDecodeImage();
+
+    // yflip
+    _imgExtYFlipRGBAImage();
+
     // generate PNG
     const pngSize = _imgExtCreatePngFromRGBAData();
     let base64Size = _imgExtBase64Size(pngSize);
@@ -48,7 +52,7 @@ function DecodeImage(bin,imgExt){
     let resultArray = new Uint8Array(Module.HEAPU8.buffer, resultPtr, base64Size);
 
     const text = new TextDecoder().decode(resultArray);
-    let srcData = "data:image/png;base64," + text;
+    let srcData = text;
 
 
     imgExt.setAttribute("src",srcData);

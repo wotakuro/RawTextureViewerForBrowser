@@ -125,6 +125,18 @@ EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetCurrentImgHeight(){
     return 0;
 }
 
+EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtYFlipRGBAImage(){
+    uint8_t *input , *output;
+    SwapBuffer(&output,&input);
+
+    int w = imgExtGetCurrentImgWidth();
+    int h = imgExtGetCurrentImgHeight();
+
+     DataUtility::YFlipRGBAImage(output,input,w,h);
+
+}
+
+
 EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtCreatePngFromRGBAData(){
     uint8_t *input , *output;
     SwapBuffer(&output,&input);
@@ -138,12 +150,18 @@ EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtCreatePngFromRGBAData(){
 
 // BASE64
 EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtBase64Size(int srcSize){
-    return Base64Encoder::GetBase64EncodeDestSize(srcSize);
+    return Base64Encoder::GetBase64EncodeDestSize(srcSize) + 22 ;
 }
 
 EXTERN_C uint8_t* EMSCRIPTEN_KEEPALIVE imgExtBase64Execute(int srcSize){
+    const uint8_t *headstr = reinterpret_cast<const uint8_t*>("data:image/png;base64,");
     uint8_t *input , *output;
     SwapBuffer(&output,&input);
-    Base64Encoder::Base64Encode(output,input,srcSize);
-    return output;
+    uint8_t *outputHead = output;
+    for(int i=0;i<22;++i){
+        output[i] = headstr[i];
+    }
+
+    Base64Encoder::Base64Encode(output+22,input,srcSize);
+    return outputHead;
 }

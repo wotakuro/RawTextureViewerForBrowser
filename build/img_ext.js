@@ -613,7 +613,7 @@ function createExportWrapper(name, nargs) {
 var wasmBinaryFile;
 
 function findWasmBinary() {
-  return locateFile('index.wasm');
+  return locateFile('img_ext.wasm');
 }
 
 function getBinarySync(file) {
@@ -1540,6 +1540,7 @@ var _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = makeInvalidEarly
 var _imgExtDecodeImage = Module['_imgExtDecodeImage'] = makeInvalidEarlyAccess('_imgExtDecodeImage');
 var _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgWidth');
 var _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgHeight');
+var _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = makeInvalidEarlyAccess('_imgExtYFlipRGBAImage');
 var _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = makeInvalidEarlyAccess('_imgExtCreatePngFromRGBAData');
 var _imgExtBase64Size = Module['_imgExtBase64Size'] = makeInvalidEarlyAccess('_imgExtBase64Size');
 var _imgExtBase64Execute = Module['_imgExtBase64Execute'] = makeInvalidEarlyAccess('_imgExtBase64Execute');
@@ -1565,6 +1566,7 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['imgExtDecodeImage'] != 'undefined', 'missing Wasm export: imgExtDecodeImage');
   assert(typeof wasmExports['imgExtGetCurrentImgWidth'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgWidth');
   assert(typeof wasmExports['imgExtGetCurrentImgHeight'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgHeight');
+  assert(typeof wasmExports['imgExtYFlipRGBAImage'] != 'undefined', 'missing Wasm export: imgExtYFlipRGBAImage');
   assert(typeof wasmExports['imgExtCreatePngFromRGBAData'] != 'undefined', 'missing Wasm export: imgExtCreatePngFromRGBAData');
   assert(typeof wasmExports['imgExtBase64Size'] != 'undefined', 'missing Wasm export: imgExtBase64Size');
   assert(typeof wasmExports['imgExtBase64Execute'] != 'undefined', 'missing Wasm export: imgExtBase64Execute');
@@ -1587,6 +1589,7 @@ function assignWasmExports(wasmExports) {
   _imgExtDecodeImage = Module['_imgExtDecodeImage'] = createExportWrapper('imgExtDecodeImage', 0);
   _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = createExportWrapper('imgExtGetCurrentImgWidth', 0);
   _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = createExportWrapper('imgExtGetCurrentImgHeight', 0);
+  _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = createExportWrapper('imgExtYFlipRGBAImage', 0);
   _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = createExportWrapper('imgExtCreatePngFromRGBAData', 0);
   _imgExtBase64Size = Module['_imgExtBase64Size'] = createExportWrapper('imgExtBase64Size', 1);
   _imgExtBase64Execute = Module['_imgExtBase64Execute'] = createExportWrapper('imgExtBase64Execute', 1);
@@ -1764,6 +1767,10 @@ function DecodeImage(bin,imgExt){
     }
     // Decode Image
     _imgExtDecodeImage();
+
+    // yflip
+    _imgExtYFlipRGBAImage();
+
     // generate PNG
     const pngSize = _imgExtCreatePngFromRGBAData();
     let base64Size = _imgExtBase64Size(pngSize);
@@ -1772,7 +1779,7 @@ function DecodeImage(bin,imgExt){
     let resultArray = new Uint8Array(Module.HEAPU8.buffer, resultPtr, base64Size);
 
     const text = new TextDecoder().decode(resultArray);
-    let srcData = "data:image/png;base64," + text;
+    let srcData = text;
 
 
     imgExt.setAttribute("src",srcData);

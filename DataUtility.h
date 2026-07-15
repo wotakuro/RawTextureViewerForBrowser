@@ -22,6 +22,8 @@ public :
         int bytePerPixel,
         int reductionX,int reductionY);
 
+    static void YFlipRGBAImage(uint8_t *dest , const uint8_t* src,int width ,int height);
+
 
     static void DecodeAstc(int width,int height,int reductionX,int reductionY,
         int block_x,int block_y,uint8_t *dest,const uint8_t *srcData);
