@@ -54,7 +54,6 @@ function DecodeImage(bin,imgExt){
     const text = new TextDecoder().decode(resultArray);
     let srcData = text;
 
-
     imgExt.setAttribute("src",srcData);
     console.log( imgExt.dataset.src + "::" + _imgExtGetCurrentImgWidth() + "x" + _imgExtGetCurrentImgHeight());
 }

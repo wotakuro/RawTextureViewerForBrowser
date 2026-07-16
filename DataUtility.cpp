@@ -30,6 +30,17 @@ void DataUtility::CopyImageBlock(uint8_t *dest , const uint8_t* src,
     }
 }
 
+void DataUtility::PickupBlockPixel(const uint8_t *src,uint8_t *dst,int x,int y,
+    int block_w,int block_h,int bytePerPixel){
+        src += (x * bytePerPixel ) + (block_w * y * bytePerPixel);
+        for(int i=0;i<bytePerPixel;++i){
+            *dst = *src;
+            ++src;
+            ++dst;
+        }
+}
+
+
 void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src,
     int offsetX,int offsetY,
     int img_w,int img_h,int block_w,int block_h,
@@ -43,19 +54,7 @@ void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src
             bytePerPixel);
         return;
     }
-    int overwriteParam = 0;
-    if(offsetX % reductionX != 0 ){
-        overwriteParam += 1;
-    }
-    if(offsetY % reductionY != 0 ){
-        overwriteParam += 2;
-    }
     
-    int writeOffset=( (offsetX / reductionX) * bytePerPixel) + 
-        ( (offsetY / reductionY ) * img_w * bytePerPixel);
-
-    dest = dest + writeOffset;
-
     int xNum = block_w;
     if(offsetX + xNum > block_w){
         xNum = img_w - offsetX;
@@ -64,13 +63,56 @@ void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src
     if(offsetY + yNum > block_h){
         yNum = img_h - offsetY;
     }
+    int dstImgWidth = (img_w + reductionX -1)/ reductionX;
 
-    uint16_t decompBuffer[4];
-    for(int i=0;i<yNum;++i){
-        for(int j=0; j<xNum ; ++j){
-            
+    int writeOffset=( (offsetX / reductionX) * bytePerPixel) + 
+        ( (offsetY / reductionY ) * dstImgWidth * bytePerPixel);
+
+    dest = dest + writeOffset;
+
+    uint16_t pixelAddParam[4];
+    uint8_t decompBuffer[4];
+
+    for(int y =0; y<yNum;y += reductionY){
+        for(int x=0;x<xNum;x += reductionX){
+            int pixelCount = 0;
+            int overwriteParam = 0;
+            for(int i=0;i<4;++i){
+                pixelAddParam[i] = 0;
+            }
+            if( (offsetX + x) % reductionX != 0 ){
+                overwriteParam += 1;
+            }
+            if( (offsetY + y) % reductionY != 0 ){
+                overwriteParam += 2;
+            }
+            // reduction単位での実行
+            for(int i=0;i<reductionY;++i){
+                for(int j=0;j<reductionX;++j){
+                    if(x + j >= xNum){
+                        continue;
+                    }
+                    if(y + i >= yNum){
+                        continue;
+                    }
+                    PickupBlockPixel(src,decompBuffer,
+                        x + j , y +i,
+                        block_w,block_h,bytePerPixel);
+                    pixelCount ++;
+                    for(int i=0;i<bytePerPixel;++i){
+                        pixelAddParam[i] += decompBuffer[i];
+                    }
+                }
+            }
+            // write pixelData
+            for(int i=0;i<bytePerPixel;++i){
+                *dest = static_cast<uint8_t>(pixelAddParam[i] / pixelCount);
+                ++dest;
+            }
         }
     }
+
+
 
 }
 
