@@ -1537,10 +1537,11 @@ var _imgExtDestroyBuffer = Module['_imgExtDestroyBuffer'] = makeInvalidEarlyAcce
 var _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = makeInvalidEarlyAccess('_imgExtGetWritePtr');
 var _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = makeInvalidEarlyAccess('_imgExtGetCurrentBuffer');
 var _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = makeInvalidEarlyAccess('_imgExtReadImageHeader');
-var _imgExtDecodeImage = Module['_imgExtDecodeImage'] = makeInvalidEarlyAccess('_imgExtDecodeImage');
+var _imgExtExtractImageBody = Module['_imgExtExtractImageBody'] = makeInvalidEarlyAccess('_imgExtExtractImageBody');
 var _imgExtSetupBlockDecodeRedeuction = Module['_imgExtSetupBlockDecodeRedeuction'] = makeInvalidEarlyAccess('_imgExtSetupBlockDecodeRedeuction');
 var _imgExtGetDestImgWidth = Module['_imgExtGetDestImgWidth'] = makeInvalidEarlyAccess('_imgExtGetDestImgWidth');
 var _imgExtGetDestImgHeight = Module['_imgExtGetDestImgHeight'] = makeInvalidEarlyAccess('_imgExtGetDestImgHeight');
+var _imgExtDecodeImage = Module['_imgExtDecodeImage'] = makeInvalidEarlyAccess('_imgExtDecodeImage');
 var _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = makeInvalidEarlyAccess('_imgExtYFlipRGBAImage');
 var _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = makeInvalidEarlyAccess('_imgExtCreatePngFromRGBAData');
 var _imgExtBase64Size = Module['_imgExtBase64Size'] = makeInvalidEarlyAccess('_imgExtBase64Size');
@@ -1564,10 +1565,11 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['imgExtGetWritePtr'] != 'undefined', 'missing Wasm export: imgExtGetWritePtr');
   assert(typeof wasmExports['imgExtGetCurrentBuffer'] != 'undefined', 'missing Wasm export: imgExtGetCurrentBuffer');
   assert(typeof wasmExports['imgExtReadImageHeader'] != 'undefined', 'missing Wasm export: imgExtReadImageHeader');
-  assert(typeof wasmExports['imgExtDecodeImage'] != 'undefined', 'missing Wasm export: imgExtDecodeImage');
+  assert(typeof wasmExports['imgExtExtractImageBody'] != 'undefined', 'missing Wasm export: imgExtExtractImageBody');
   assert(typeof wasmExports['imgExtSetupBlockDecodeRedeuction'] != 'undefined', 'missing Wasm export: imgExtSetupBlockDecodeRedeuction');
   assert(typeof wasmExports['imgExtGetDestImgWidth'] != 'undefined', 'missing Wasm export: imgExtGetDestImgWidth');
   assert(typeof wasmExports['imgExtGetDestImgHeight'] != 'undefined', 'missing Wasm export: imgExtGetDestImgHeight');
+  assert(typeof wasmExports['imgExtDecodeImage'] != 'undefined', 'missing Wasm export: imgExtDecodeImage');
   assert(typeof wasmExports['imgExtYFlipRGBAImage'] != 'undefined', 'missing Wasm export: imgExtYFlipRGBAImage');
   assert(typeof wasmExports['imgExtCreatePngFromRGBAData'] != 'undefined', 'missing Wasm export: imgExtCreatePngFromRGBAData');
   assert(typeof wasmExports['imgExtBase64Size'] != 'undefined', 'missing Wasm export: imgExtBase64Size');
@@ -1588,10 +1590,11 @@ function assignWasmExports(wasmExports) {
   _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = createExportWrapper('imgExtGetWritePtr', 0);
   _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = createExportWrapper('imgExtGetCurrentBuffer', 0);
   _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = createExportWrapper('imgExtReadImageHeader', 0);
-  _imgExtDecodeImage = Module['_imgExtDecodeImage'] = createExportWrapper('imgExtDecodeImage', 0);
+  _imgExtExtractImageBody = Module['_imgExtExtractImageBody'] = createExportWrapper('imgExtExtractImageBody', 2);
   _imgExtSetupBlockDecodeRedeuction = Module['_imgExtSetupBlockDecodeRedeuction'] = createExportWrapper('imgExtSetupBlockDecodeRedeuction', 2);
   _imgExtGetDestImgWidth = Module['_imgExtGetDestImgWidth'] = createExportWrapper('imgExtGetDestImgWidth', 0);
   _imgExtGetDestImgHeight = Module['_imgExtGetDestImgHeight'] = createExportWrapper('imgExtGetDestImgHeight', 0);
+  _imgExtDecodeImage = Module['_imgExtDecodeImage'] = createExportWrapper('imgExtDecodeImage', 0);
   _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = createExportWrapper('imgExtYFlipRGBAImage', 0);
   _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = createExportWrapper('imgExtCreatePngFromRGBAData', 0);
   _imgExtBase64Size = Module['_imgExtBase64Size'] = createExportWrapper('imgExtBase64Size', 1);
@@ -1768,8 +1771,10 @@ function DecodeImage(bin,imgExt){
         console.warn(imgExt.dataset.src + " can not read ImageHeader");
         return;
     }
+    // extract body
+    _imgExtExtractImageBody(0,bin.length);
     // Decode Image
-    _imgExtSetupBlockDecodeRedeuction(3,3);
+    _imgExtSetupBlockDecodeRedeuction(1,1);
     _imgExtDecodeImage();
 
     // yflip
