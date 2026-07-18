@@ -1533,13 +1533,14 @@ function checkIncomingModuleAPI() {
 
 // Imports from the Wasm binary.
 var _imgExtInitializeBuffer = Module['_imgExtInitializeBuffer'] = makeInvalidEarlyAccess('_imgExtInitializeBuffer');
-var _imgExgtDestroyBuffer = Module['_imgExgtDestroyBuffer'] = makeInvalidEarlyAccess('_imgExgtDestroyBuffer');
+var _imgExtDestroyBuffer = Module['_imgExtDestroyBuffer'] = makeInvalidEarlyAccess('_imgExtDestroyBuffer');
 var _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = makeInvalidEarlyAccess('_imgExtGetWritePtr');
 var _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = makeInvalidEarlyAccess('_imgExtGetCurrentBuffer');
 var _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = makeInvalidEarlyAccess('_imgExtReadImageHeader');
 var _imgExtDecodeImage = Module['_imgExtDecodeImage'] = makeInvalidEarlyAccess('_imgExtDecodeImage');
-var _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgWidth');
-var _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = makeInvalidEarlyAccess('_imgExtGetCurrentImgHeight');
+var _imgExtSetupBlockDecodeRedeuction = Module['_imgExtSetupBlockDecodeRedeuction'] = makeInvalidEarlyAccess('_imgExtSetupBlockDecodeRedeuction');
+var _imgExtGetDestImgWidth = Module['_imgExtGetDestImgWidth'] = makeInvalidEarlyAccess('_imgExtGetDestImgWidth');
+var _imgExtGetDestImgHeight = Module['_imgExtGetDestImgHeight'] = makeInvalidEarlyAccess('_imgExtGetDestImgHeight');
 var _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = makeInvalidEarlyAccess('_imgExtYFlipRGBAImage');
 var _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = makeInvalidEarlyAccess('_imgExtCreatePngFromRGBAData');
 var _imgExtBase64Size = Module['_imgExtBase64Size'] = makeInvalidEarlyAccess('_imgExtBase64Size');
@@ -1559,13 +1560,14 @@ var wasmMemory = makeInvalidEarlyAccess('wasmMemory');
 
 function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['imgExtInitializeBuffer'] != 'undefined', 'missing Wasm export: imgExtInitializeBuffer');
-  assert(typeof wasmExports['imgExgtDestroyBuffer'] != 'undefined', 'missing Wasm export: imgExgtDestroyBuffer');
+  assert(typeof wasmExports['imgExtDestroyBuffer'] != 'undefined', 'missing Wasm export: imgExtDestroyBuffer');
   assert(typeof wasmExports['imgExtGetWritePtr'] != 'undefined', 'missing Wasm export: imgExtGetWritePtr');
   assert(typeof wasmExports['imgExtGetCurrentBuffer'] != 'undefined', 'missing Wasm export: imgExtGetCurrentBuffer');
   assert(typeof wasmExports['imgExtReadImageHeader'] != 'undefined', 'missing Wasm export: imgExtReadImageHeader');
   assert(typeof wasmExports['imgExtDecodeImage'] != 'undefined', 'missing Wasm export: imgExtDecodeImage');
-  assert(typeof wasmExports['imgExtGetCurrentImgWidth'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgWidth');
-  assert(typeof wasmExports['imgExtGetCurrentImgHeight'] != 'undefined', 'missing Wasm export: imgExtGetCurrentImgHeight');
+  assert(typeof wasmExports['imgExtSetupBlockDecodeRedeuction'] != 'undefined', 'missing Wasm export: imgExtSetupBlockDecodeRedeuction');
+  assert(typeof wasmExports['imgExtGetDestImgWidth'] != 'undefined', 'missing Wasm export: imgExtGetDestImgWidth');
+  assert(typeof wasmExports['imgExtGetDestImgHeight'] != 'undefined', 'missing Wasm export: imgExtGetDestImgHeight');
   assert(typeof wasmExports['imgExtYFlipRGBAImage'] != 'undefined', 'missing Wasm export: imgExtYFlipRGBAImage');
   assert(typeof wasmExports['imgExtCreatePngFromRGBAData'] != 'undefined', 'missing Wasm export: imgExtCreatePngFromRGBAData');
   assert(typeof wasmExports['imgExtBase64Size'] != 'undefined', 'missing Wasm export: imgExtBase64Size');
@@ -1582,13 +1584,14 @@ function assignWasmExports(wasmExports) {
   assert(typeof wasmExports['memory'] != 'undefined', 'missing Wasm export: memory');
   assert(typeof wasmExports['__indirect_function_table'] != 'undefined', 'missing Wasm export: __indirect_function_table');
   _imgExtInitializeBuffer = Module['_imgExtInitializeBuffer'] = createExportWrapper('imgExtInitializeBuffer', 0);
-  _imgExgtDestroyBuffer = Module['_imgExgtDestroyBuffer'] = createExportWrapper('imgExgtDestroyBuffer', 1);
+  _imgExtDestroyBuffer = Module['_imgExtDestroyBuffer'] = createExportWrapper('imgExtDestroyBuffer', 1);
   _imgExtGetWritePtr = Module['_imgExtGetWritePtr'] = createExportWrapper('imgExtGetWritePtr', 0);
   _imgExtGetCurrentBuffer = Module['_imgExtGetCurrentBuffer'] = createExportWrapper('imgExtGetCurrentBuffer', 0);
   _imgExtReadImageHeader = Module['_imgExtReadImageHeader'] = createExportWrapper('imgExtReadImageHeader', 0);
   _imgExtDecodeImage = Module['_imgExtDecodeImage'] = createExportWrapper('imgExtDecodeImage', 0);
-  _imgExtGetCurrentImgWidth = Module['_imgExtGetCurrentImgWidth'] = createExportWrapper('imgExtGetCurrentImgWidth', 0);
-  _imgExtGetCurrentImgHeight = Module['_imgExtGetCurrentImgHeight'] = createExportWrapper('imgExtGetCurrentImgHeight', 0);
+  _imgExtSetupBlockDecodeRedeuction = Module['_imgExtSetupBlockDecodeRedeuction'] = createExportWrapper('imgExtSetupBlockDecodeRedeuction', 2);
+  _imgExtGetDestImgWidth = Module['_imgExtGetDestImgWidth'] = createExportWrapper('imgExtGetDestImgWidth', 0);
+  _imgExtGetDestImgHeight = Module['_imgExtGetDestImgHeight'] = createExportWrapper('imgExtGetDestImgHeight', 0);
   _imgExtYFlipRGBAImage = Module['_imgExtYFlipRGBAImage'] = createExportWrapper('imgExtYFlipRGBAImage', 0);
   _imgExtCreatePngFromRGBAData = Module['_imgExtCreatePngFromRGBAData'] = createExportWrapper('imgExtCreatePngFromRGBAData', 0);
   _imgExtBase64Size = Module['_imgExtBase64Size'] = createExportWrapper('imgExtBase64Size', 1);
@@ -1766,6 +1769,7 @@ function DecodeImage(bin,imgExt){
         return;
     }
     // Decode Image
+    _imgExtSetupBlockDecodeRedeuction(2,2);
     _imgExtDecodeImage();
 
     // yflip
@@ -1782,7 +1786,7 @@ function DecodeImage(bin,imgExt){
     let srcData = text;
 
     imgExt.setAttribute("src",srcData);
-    console.log( imgExt.dataset.src + "::" + _imgExtGetCurrentImgWidth() + "x" + _imgExtGetCurrentImgHeight());
+    console.log( imgExt.dataset.src + "::" + _imgExtGetDestImgWidth() + "x" + _imgExtGetDestImgHeight());
 }
 
 /**

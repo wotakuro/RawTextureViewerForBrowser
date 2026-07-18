@@ -4,14 +4,20 @@ class DataUtility{
     // block write
     static void CopyImageBlock(uint8_t *dest , const uint8_t* src,
         int offsetX,int offsetY,
-        int img_w,int img_h,int block_w,int block_h,
-        int bytePerPixel);
+        int img_w,int img_h,int block_w,int block_h);
 
-    static void PickupBlockPixel(const uint8_t *src,uint8_t *dst,int x,int y,
-        int block_w,int block_h,int bytePerPixel);
+    static inline void PickupBlockPixel(const uint8_t *src,uint8_t *dst,int x,int y,
+        int block_w,int block_h)
+    {
+        const uint32_t *srcPtr = reinterpret_cast<const uint32_t*>(src) + x + block_w *y;
+        uint32_t *dstPtr = reinterpret_cast<uint32_t*>(dst);
+        *dstPtr = *srcPtr;
+    }
 
-    static uint8_t* GetDestPixelPtr(uint8_t *dst,int destX,int destY,int destW,
-        int bytePerPixel);
+
+    static inline uint8_t* GetDestPixelPtr(uint8_t *dst,int destX,int destY,int destW){
+        return dst + (destX * 4) + (destY * destW * 4);
+    }
 
 public :
     // Datacopy
@@ -26,7 +32,6 @@ public :
     static void CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src,
         int offsetX,int offsetY,
         int img_w,int img_h,int block_w,int block_h,
-        int bytePerPixel,
         int reductionX,int reductionY);
 
     static void YFlipRGBAImage(uint8_t *dest , const uint8_t* src,int width ,int height);

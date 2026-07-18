@@ -39,6 +39,7 @@ function DecodeImage(bin,imgExt){
         return;
     }
     // Decode Image
+    _imgExtSetupBlockDecodeRedeuction(2,2);
     _imgExtDecodeImage();
 
     // yflip
@@ -55,7 +56,7 @@ function DecodeImage(bin,imgExt){
     let srcData = text;
 
     imgExt.setAttribute("src",srcData);
-    console.log( imgExt.dataset.src + "::" + _imgExtGetCurrentImgWidth() + "x" + _imgExtGetCurrentImgHeight());
+    console.log( imgExt.dataset.src + "::" + _imgExtGetDestImgWidth() + "x" + _imgExtGetDestImgHeight());
 }
 
 /**
