@@ -39,7 +39,7 @@ function DecodeImage(bin,imgExt){
         return;
     }
     // Decode Image
-    _imgExtSetupBlockDecodeRedeuction(2,2);
+    _imgExtSetupBlockDecodeRedeuction(3,3);
     _imgExtDecodeImage();
 
     // yflip

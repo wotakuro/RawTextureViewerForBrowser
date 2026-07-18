@@ -121,14 +121,14 @@ EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtSetupBlockDecodeRedeuction(int x,int y)
 
 EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgWidth(){
     if(s_current_file){
-        return s_current_file->GetWidth() / s_reductionX;
+        return (s_current_file->GetWidth() )/ s_reductionX;
     }
     return 0;
 }
 
 EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgHeight(){
     if(s_current_file){
-        return s_current_file->GetHeight() / s_reductionY;
+        return (s_current_file->GetHeight() ) / s_reductionY;
     }
     return 0;
 }

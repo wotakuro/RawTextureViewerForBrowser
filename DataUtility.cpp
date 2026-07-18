@@ -51,7 +51,7 @@ void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src
     if(offsetY + yNum > block_h){
         yNum = img_h - offsetY;
     }
-    int dstImgWidth = (img_w + reductionX -1)/ reductionX;
+    int dstImgWidth = (img_w )/ reductionX;
 
     const uint32_t *currentSrc = reinterpret_cast<const uint32_t *>(src);
     for(int i =0; i<yNum;++i){
