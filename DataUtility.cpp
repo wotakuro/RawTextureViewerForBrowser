@@ -54,23 +54,20 @@ void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src
     int dstImgWidth = (img_w )/ reductionX;
 
     const uint32_t *currentSrc = reinterpret_cast<const uint32_t *>(src);
-    for(int i =0; i<yNum;++i){
+
+
+    const int startX = (reductionX / 2 - offsetX % reductionX + reductionX) % reductionX;
+    const int startY = (reductionY / 2 - offsetY % reductionY + reductionY) % reductionY;
+
+    for(int i = startY; i < yNum; i += reductionY){
         const int srcY = offsetY +i;
-        if(srcY % reductionY != reductionY / 2 ){
-            continue;
-        }
-        for(int j=0;j<xNum;++j){
+        for(int j=startX; j < xNum; j += reductionX ){
             const int srcX = offsetX + j;
-            if(srcX % reductionX == reductionX / 2 )
-            {
-                int destX = srcX / reductionX;
-                int destY = srcY / reductionY;
-                PickupBlockPixel(src,GetDestPixelPtr(dest,destX,destY,dstImgWidth),
-                    j,i,block_w,block_h);
-                j += reductionX -1;
-            }
+            int destX = srcX / reductionX;
+            int destY = srcY / reductionY;
+            PickupBlockPixel(src,GetDestPixelPtr(dest,destX,destY,dstImgWidth),
+                j,i,block_w,block_h);
         }
-        i += reductionY - 1;
     }
 
 
