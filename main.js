@@ -38,8 +38,10 @@ function DecodeImage(bin,imgExt){
         console.warn(imgExt.dataset.src + " can not read ImageHeader");
         return;
     }
+    // extract body
+    _imgExtExtractImageBody(0,bin.length);
     // Decode Image
-    _imgExtSetupBlockDecodeRedeuction(3,3);
+    _imgExtSetupBlockDecodeRedeuction(1,1);
     _imgExtDecodeImage();
 
     // yflip

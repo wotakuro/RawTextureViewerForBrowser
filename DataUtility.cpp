@@ -51,7 +51,7 @@ void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src
     if(offsetY + yNum > block_h){
         yNum = img_h - offsetY;
     }
-    int dstImgWidth = (img_w )/ reductionX;
+    int dstImgWidth = (img_w + reductionX - 1)/ reductionX;
 
     const uint32_t *currentSrc = reinterpret_cast<const uint32_t *>(src);
 
@@ -105,6 +105,8 @@ void DataUtility::DecodeAstc(int width,int height,int reductionX,int reductionY,
                      xPos, yPos,
                      width,height,block_x,block_y,
                     reductionX , reductionY );
+            }else{
+                printf("Decode error %d x %d\n",xPos,yPos);
             }
         }
     }

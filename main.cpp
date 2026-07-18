@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#include <cstring>
 
 # ifdef __EMSCRIPTEN__
 # include <emscripten.h>
@@ -82,12 +82,46 @@ EXTERN_C bool EMSCRIPTEN_KEEPALIVE imgExtReadImageHeader(){
     return true;
 }
 
+EXTERN_C bool EMSCRIPTEN_KEEPALIVE imgExtExtractImageBody(int mipLevel,int fileLength){
+
+    uint8_t *input , *output;
+    SwapBuffer(&output,&input);
+
+    if(!s_current_file){
+        return false;
+    }
+    s_current_file->WriteBodyData(mipLevel,input,fileLength,output,s_BufferSize);
+    return true;
+}
+
+EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtSetupBlockDecodeRedeuction(int x,int y){
+    if(x < 1){x=1;}
+    if(y < 1){y=1;}
+    s_reductionX = x;
+    s_reductionY = y;
+}
+
+
+EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgWidth(){
+    if(s_current_file){
+        return (s_current_file->GetWidth() + s_reductionX - 1 )/ s_reductionX;
+    }
+    return 0;
+}
+
+EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgHeight(){
+    if(s_current_file){
+        return (s_current_file->GetHeight() + s_reductionY - 1 ) / s_reductionY;
+    }
+    return 0;
+}
 EXTERN_C void* EMSCRIPTEN_KEEPALIVE imgExtDecodeImage(){
     if(!s_current_file){
         return nullptr;
     }
     uint8_t *input , *output;
     SwapBuffer(&output,&input);
+    memset(output,0, imgExtGetDestImgWidth()*imgExtGetDestImgHeight()*4);
     
     int p1,p2;
     IFileFormat::TextureFormat textureFormat = s_current_file->GetFormat(&p1,&p2);
@@ -111,27 +145,6 @@ EXTERN_C void* EMSCRIPTEN_KEEPALIVE imgExtDecodeImage(){
     return output;
 }
 
-EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtSetupBlockDecodeRedeuction(int x,int y){
-    if(x < 1){x=1;}
-    if(y < 1){y=1;}
-    s_reductionX = x;
-    s_reductionY = y;
-}
-
-
-EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgWidth(){
-    if(s_current_file){
-        return (s_current_file->GetWidth() )/ s_reductionX;
-    }
-    return 0;
-}
-
-EXTERN_C int EMSCRIPTEN_KEEPALIVE imgExtGetDestImgHeight(){
-    if(s_current_file){
-        return (s_current_file->GetHeight() ) / s_reductionY;
-    }
-    return 0;
-}
 
 EXTERN_C void EMSCRIPTEN_KEEPALIVE imgExtYFlipRGBAImage(){
     uint8_t *input , *output;
