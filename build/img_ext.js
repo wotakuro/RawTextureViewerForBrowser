@@ -1773,12 +1773,20 @@ function DecodeImage(bin,imgExt){
     }
     // extract body
     _imgExtExtractImageBody(0,bin.length);
+
     // Decode Image
-    _imgExtSetupBlockDecodeRedeuction(1,1);
+    const rx = Number.parseInt(imgExt.dataset.reductionx, 10);
+    const reductionX = Number.isNaN(rx) ? 1 : rx;
+    const ry = Number.parseInt(imgExt.dataset.reductiony, 10);
+    const reductionY = Number.isNaN(rx) ? 1 : rx;
+
+    _imgExtSetupBlockDecodeRedeuction(reductionX,reductionY);
     _imgExtDecodeImage();
 
     // yflip
-    _imgExtYFlipRGBAImage();
+    if(imgExt.dataset.yflip){
+        _imgExtYFlipRGBAImage();
+    }
 
     // generate PNG
     const pngSize = _imgExtCreatePngFromRGBAData();
@@ -1791,7 +1799,6 @@ function DecodeImage(bin,imgExt){
     let srcData = text;
 
     imgExt.setAttribute("src",srcData);
-    console.log( imgExt.dataset.src + "::" + _imgExtGetDestImgWidth() + "x" + _imgExtGetDestImgHeight());
 }
 
 /**
