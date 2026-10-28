@@ -21,6 +21,7 @@ public:
     virtual int GetWidth()const = 0;
     virtual int GetHeight()const = 0;
     virtual void Destroy() = 0;
-    virtual int GetMipLevelNum() = 0;
+    virtual int GetMipLevelNum()const = 0;
+    virtual bool IsLinearColor()const =0;
 };
 #endif

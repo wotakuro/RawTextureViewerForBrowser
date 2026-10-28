@@ -2,7 +2,9 @@
 
 
 #include "3rdParty/astc_decomp/astc_decomp.h"
-
+#include "AIGenerated/BC7Decompressor.h"
+#include "AIGenerated/DXTDecompressor.h"
+#include "AIGenerated/ETC2Decompressor.h"
 
 // astc block write
 void DataUtility::CopyImageBlock(uint8_t *dest , const uint8_t* src,
@@ -89,7 +91,7 @@ void DataUtility::YFlipRGBAImage(uint8_t *dest , const uint8_t* src,int width ,i
 }
 
 
-
+// decode ASTC
 void DataUtility::DecodeAstc(int width,int height,int reductionX,int reductionY,
     int block_x,int block_y,uint8_t *dest,const uint8_t *srcData)
 {
@@ -106,7 +108,125 @@ void DataUtility::DecodeAstc(int width,int height,int reductionX,int reductionY,
                      width,height,block_x,block_y,
                     reductionX , reductionY );
             }else{
-                printf("Decode error %d x %d\n",xPos,yPos);
+                printf("DecodeASTC error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+}
+
+
+void DataUtility::DecodeDXT1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+            bool block = decompressDXT1(srcData,decompBuffer);
+            srcData += 8;
+
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("DecodeDXT1 error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+}
+
+void DataUtility::DecodeDXT5(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+            bool block = decompressDXT5(srcData,decompBuffer);
+            srcData += 8;
+
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("DecodeDXT5 error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+
+}
+
+void DataUtility::DecodeBC7(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+            bool block = decompressBC7(srcData,decompBuffer);
+            srcData += 16;
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("DecodeBC7 error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+
+}
+
+void DataUtility::DecodeETC2_RGB(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+
+            bool block = decompressETC2RGB(srcData,decompBuffer);
+            srcData += 8;
+
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("Decode ETC2_RGB error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+}
+
+void DataUtility::DecodeETC2_RGBA1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+            bool block = decompressETC2RGBA1(srcData,decompBuffer);
+            srcData += 8;
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("Decode ETC2_RGBA1 error %d x %d\n",xPos,yPos);
+            }
+        }
+    }
+}
+
+void DataUtility::DecodeETC2_RGBA8(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
+    uint8_t decompBuffer[4*4*4];
+
+    for(int yPos=0;yPos < height; yPos += 4){
+        for(int xPos = 0;xPos < width; xPos += 4 ){
+            bool block = decompressETC2RGBA8(srcData,decompBuffer);
+            srcData += 8;
+            if(block){
+                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
+                     xPos, yPos,
+                     width,height, 4, 4,
+                    reductionX , reductionY );
+            }else{
+                printf("Decode ETC2_RGBA8 error %d x %d\n",xPos,yPos);
             }
         }
     }

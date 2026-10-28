@@ -29,6 +29,22 @@ public :
         }
     }
 
+    static inline bool IsLittleEndian()
+    {
+        const uint16_t value = 0x0001;
+        return *reinterpret_cast<const uint8_t*>(&value) == 0x01;
+    }
+
+    static inline void SwapEndian4Byte(void *data){
+        uint8_t *ptr = reinterpret_cast<uint8_t*>(data);
+        uint8_t tmp = ptr[0];
+        ptr[0] = ptr[3];
+        ptr[3] = tmp;
+        tmp = ptr[1];
+        ptr[1] = ptr[2];
+        ptr[2] = tmp;
+    }
+
     static void CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src,
         int offsetX,int offsetY,
         int img_w,int img_h,int block_w,int block_h,
@@ -39,10 +55,15 @@ public :
 
     static void DecodeAstc(int width,int height,int reductionX,int reductionY,
         int block_x,int block_y,uint8_t *dest,const uint8_t *srcData);
+
     static void DecodeDXT1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
-    static void DecodeDXT5();
-    static void DecodeBC7();
-    static void DecodeETC2_RGB();
-    static void DecodeETC2_RGBA1();
-    static void DecodeETC2_RGBA8();
+    static void DecodeDXT5(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
+
+    static void DecodeBC7(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
+
+    static void DecodeETC2_RGB(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
+
+    static void DecodeETC2_RGBA1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
+
+    static void DecodeETC2_RGBA8(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData);
 };

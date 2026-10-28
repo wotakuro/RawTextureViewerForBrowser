@@ -133,12 +133,40 @@ EXTERN_C void* EMSCRIPTEN_KEEPALIVE imgExtDecodeImage(){
                 p1,p2,output,input);
             break;
         case IFileFormat::TextureFormat::TextureDXT1:
+            DataUtility::DecodeDXT1( 
+                s_current_file->GetWidth(),s_current_file->GetHeight(),
+                s_reductionX,s_reductionY,
+                output,input);
             break;
         case IFileFormat::TextureFormat::TextureDXT5:
+            DataUtility::DecodeDXT5( 
+                s_current_file->GetWidth(),s_current_file->GetHeight(),
+                s_reductionX,s_reductionY,
+                output,input);
             break;
         case IFileFormat::TextureFormat::TextureBC7:
+            DataUtility::DecodeBC7( 
+                s_current_file->GetWidth(),s_current_file->GetHeight(),
+                s_reductionX,s_reductionY,
+                output,input);
             break;
         case IFileFormat::TextureFormat::TextureETC2:
+            if(p1 == 0){
+                DataUtility::DecodeETC2_RGB( 
+                    s_current_file->GetWidth(),s_current_file->GetHeight(),
+                    s_reductionX,s_reductionY,
+                    output,input);
+            }else if(p1 == 1){
+                DataUtility::DecodeETC2_RGBA1( 
+                    s_current_file->GetWidth(),s_current_file->GetHeight(),
+                    s_reductionX,s_reductionY,
+                    output,input);
+            }else if(p1 == 8){
+                DataUtility::DecodeETC2_RGBA8( 
+                    s_current_file->GetWidth(),s_current_file->GetHeight(),
+                    s_reductionX,s_reductionY,
+                    output,input);
+            }
             break;
     }
 

@@ -120,22 +120,23 @@ public:
 
     void LoadHeader(const void *ptr) override;
 
-    IFileFormat::TextureFormat GetFormat(int *p1,int *p2)const override{
-        return IFileFormat::TextureFormat::TextureASTC;
-    }
+    IFileFormat::TextureFormat GetFormat(int *p1,int *p2)const override;
     
     int WriteBodyData(int mipLevel,const void *src,int srcSize,void *dst,int dst_max)const override;
     int GetWidth()const override{
-        return 0;
+        return pixelWidth;
     }
     int GetHeight()const override{
-        return 0;
+        return pixelHeight;
     }
     void Destroy() override{
     }
     
-    int GetMipLevelNum() override{
+    int GetMipLevelNum()const override{
         return 1;
+    }
+    bool IsLinearColor()const override{
+        return false;
     }
 };
 

@@ -42,8 +42,11 @@ public:
     void Destroy() override{
     }
     
-    int GetMipLevelNum() override{
+    int GetMipLevelNum()const override{
         return 1;
+    }
+    bool IsLinearColor()const override{
+        return false;
     }
 };
 
