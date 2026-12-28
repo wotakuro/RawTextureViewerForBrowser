@@ -109,6 +109,19 @@ bool decompressDXT1(const void *src, void *dst)
     return true;
 }
 
+bool decompressDXT3(const void *src, void *dst)
+{
+    if (!src || !dst) return false;
+    const uint8_t *block = (const uint8_t *)src;
+    uint8_t *rgba = (uint8_t *)dst;
+    decompress_dxt_color(block + 8, rgba, false);
+    for (int i = 0; i < 16; ++i) {
+        const int alpha = (block[i / 2] >> (4 * (i % 2))) & 15;
+        rgba[4 * i + 3] = alpha * 17;
+    }
+    return true;
+}
+
 bool decompressDXT5(const void *src, void *dst)
 {
     if (!src || !dst) {

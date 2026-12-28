@@ -2,33 +2,23 @@
 #include "FileFormatAstc.h"
 #include "FileFormatDds.h"
 #include "FileFormatKtx.h"
-#include <new>
 
-#include <stdio.h>
-
-uint32_t TextureFileFormatSelector::buffer[48];
-
-#define NEW_WITH_BUFFER(Type) \
-    if (sizeof(buffer) >= sizeof(Type)) { \
-        return new (buffer) Type(); \
+IFileFormat* TextureFileFormatSelector::CreateFileFormat(const uint8_t* data, int size) {
+    if (!data || size < 4) return nullptr;
+    // 同時に開くファイルは1つ。再読み込み時に前のヘッダーを残さない。
+    static FileFormatAstc astc;
+    static FileFormatDds dds;
+    static FileFormatKtx ktx;
+    IFileFormat* file = nullptr;
+    if (std::memcmp(data, "\x13\xab\xa1\x5c", 4) == 0) {
+        astc = {};
+        file = &astc;
+    } else if (std::memcmp(data, "DDS ", 4) == 0) {
+        dds = {};
+        file = &dds;
+    } else if (std::memcmp(data, "\xabKTX", 4) == 0) {
+        ktx = {};
+        file = &ktx;
     }
-
-IFileFormat* TextureFileFormatSelector::CreateFileFormat(const void *src){
-    const uint8_t *data = reinterpret_cast<const uint8_t*>(src);
-
-    // printf("size %zu %zu \n",sizeof(buffer),sizeof(FileFormatAstc));
-    if( FileFormatAstc::ValidateSignature(data) ){
-        NEW_WITH_BUFFER(FileFormatAstc);
-    }
-    else if( FileFormatDds::ValidateSignature(data) ){
-        NEW_WITH_BUFFER(FileFormatDds);
-    }
-    else if( FileFormatKtx::ValidateSignature(data) ){
-        NEW_WITH_BUFFER(FileFormatKtx);
-    }
-    return nullptr;
-}
-
-void TextureFileFormatSelector::DestroyFileFormat(IFileFormat *format){
-    format->Destroy();
+    return file && file->LoadHeader(data, size) ? file : nullptr;
 }

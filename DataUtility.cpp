@@ -1,233 +1,90 @@
 #include "DataUtility.h"
-
-
 #include "3rdParty/astc_decomp/astc_decomp.h"
 #include "AIGenerated/BC7Decompressor.h"
 #include "AIGenerated/DXTDecompressor.h"
 #include "AIGenerated/ETC2Decompressor.h"
 
-// astc block write
-void DataUtility::CopyImageBlock(uint8_t *dest , const uint8_t* src,
-    int offsetX,int offsetY,
-    int img_w,int img_h,int block_w,int block_h)
-{
-    const int bytePerPixel = 4;
-    int writeOffset=(offsetX * bytePerPixel) + (offsetY * img_w * bytePerPixel);
+namespace {
+using Format = IFileFormat::TextureFormat;
+using Decoder = bool (*)(const void*, void*);
 
-    dest = dest + writeOffset;
-
-    int xNum = block_w;
-    if(offsetX + xNum > block_w){
-        xNum = img_w - offsetX;
-    }
-    int yNum = block_h;
-    if(offsetY + yNum > block_h){
-        yNum = img_h - offsetY;
-    }
-
-    for(int y=0;y<yNum;++y){
-        DataUtility::CopyDatasAsUint32( reinterpret_cast<uint32_t*>(dest), reinterpret_cast<const uint32_t*>(src), xNum );
-        src += (block_w * bytePerPixel);
-        dest += (img_w * bytePerPixel);
-    }
+bool DecodeBC1RGB(const void* src, void* dst) {
+    if (!decompressDXT1(src, dst)) return false;
+    auto* pixels = static_cast<uint8_t*>(dst);
+    for (int i = 0; i < 16; ++i) pixels[i * 4 + 3] = 255;
+    return true;
 }
 
-void DataUtility::CopyWithReductionImageBlock(uint8_t *dest , const uint8_t* src,
-    int offsetX,int offsetY,
-    int img_w,int img_h,int block_w,int block_h,
-    int reductionX,int reductionY)
-{
-    const int bytePerPixel = 4;   
-    if(reductionX <= 1 && reductionY <=1 ){
-        CopyImageBlock(dest , src,
-            offsetX,offsetY,
-            img_w,img_h,block_w,block_h);
+// 端の不完全なブロックは画像の範囲内だけ書き込む。
+void CopyBlock(uint8_t* dest, const uint8_t* block, int x, int y, int w, int h,
+               int bw, int bh, int rx, int ry, bool flipX, bool flipY) {
+    const int columns = std::min(bw, w - x), rows = std::min(bh, h - y);
+    const int outWidth = (w + rx - 1) / rx, outHeight = (h + ry - 1) / ry;
+    if (rx == 1 && ry == 1 && !flipX) {
+        for (int row = 0; row < rows; ++row) {
+            const int dy = flipY ? h - 1 - y - row : y + row;
+            std::memcpy(dest + (dy * w + x) * 4, block + row * bw * 4, columns * 4);
+        }
         return;
     }
-    
-    int xNum = block_w;
-    if(offsetX + xNum > block_w){
-        xNum = img_w - offsetX;
-    }
-    int yNum = block_h;
-    if(offsetY + yNum > block_h){
-        yNum = img_h - offsetY;
-    }
-    int dstImgWidth = (img_w + reductionX - 1)/ reductionX;
-
-    const uint32_t *currentSrc = reinterpret_cast<const uint32_t *>(src);
-
-
-    const int startX = (reductionX / 2 - offsetX % reductionX + reductionX) % reductionX;
-    const int startY = (reductionY / 2 - offsetY % reductionY + reductionY) % reductionY;
-
-    for(int i = startY; i < yNum; i += reductionY){
-        const int srcY = offsetY +i;
-        for(int j=startX; j < xNum; j += reductionX ){
-            const int srcX = offsetX + j;
-            int destX = srcX / reductionX;
-            int destY = srcY / reductionY;
-            PickupBlockPixel(src,GetDestPixelPtr(dest,destX,destY,dstImgWidth),
-                j,i,block_w,block_h);
-        }
-    }
-
-
-
-}
-
-void DataUtility::YFlipRGBAImage(uint8_t *dest , const uint8_t* src,int width ,int height)
-{
-    uint32_t *dstHead = reinterpret_cast<uint32_t*>(dest);
-    const uint32_t *currentSrc = reinterpret_cast<const uint32_t*>(src);
-    for(int y=0;y<height;++y){
-        uint32_t *currentDst = dstHead + (height-y-1) * width;
-        for(int x=0;x<width;++x){
-            *currentDst = *currentSrc;
-            ++currentSrc;
-            ++currentDst;
+    // 縮小時は各区間の中央を取り、最後の区間は画像の端に収める。
+    for (int row = 0; row < rows; ++row) {
+        const int sy = y + row;
+        if (sy % ry != ry / 2 && !(sy == h - 1 && sy % ry < ry / 2)) continue;
+        const int dy = flipY ? outHeight - 1 - sy / ry : sy / ry;
+        for (int col = 0; col < columns; ++col) {
+            const int sx = x + col;
+            if (sx % rx != rx / 2 && !(sx == w - 1 && sx % rx < rx / 2)) continue;
+            const int dx = flipX ? outWidth - 1 - sx / rx : sx / rx;
+            std::memcpy(dest + (dy * outWidth + dx) * 4, block + (row * bw + col) * 4, 4);
         }
     }
 }
+}
 
+bool DataUtility::Decode(const IFileFormat& file, int mip, int rx, int ry,
+                         uint8_t* dest, const uint8_t* src) {
+    const int width = file.GetWidth(mip), height = file.GetHeight(mip);
+    const int bw = file.BlockWidth(), bh = file.BlockHeight();
+    const Format format = file.GetFormat();
+    Decoder decoder = nullptr;
+    switch (format) {
+        case Format::TextureASTC: break;
+        case Format::TextureDXT1: decoder = decompressDXT1; break;
+        case Format::TextureDXT1RGB: decoder = DecodeBC1RGB; break;
+        case Format::TextureDXT3: decoder = decompressDXT3; break;
+        case Format::TextureDXT5: decoder = decompressDXT5; break;
+        case Format::TextureBC7: decoder = decompressBC7; break;
+        case Format::TextureETC2:
+            if (file.AlphaBits() == 8) decoder = decompressETC2RGBA8;
+            else {
+                decoder = file.AlphaBits() == 1 ? decompressETC2RGBA1 : decompressETC2RGB;
 
-// decode ASTC
-void DataUtility::DecodeAstc(int width,int height,int reductionX,int reductionY,
-    int block_x,int block_y,uint8_t *dest,const uint8_t *srcData)
-{
-    uint8_t decompBuffer[12*12*4];
-    int idx = 0;
-    for(int yPos=0;yPos < height; yPos += block_y){
-        for(int xPos = 0;xPos < width; xPos += block_x ){
-            bool block = basisu::astc::decompress(decompBuffer,srcData,false,
-                block_x,block_y);
-                srcData += 16;
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height,block_x,block_y,
-                    reductionX , reductionY );
-            }else{
-                printf("DecodeASTC error %d x %d\n",xPos,yPos);
             }
+            break;
+        case Format::TextureRGBA8: case Format::TextureBGRA8: break;
+    }
+    uint8_t block[12 * 12 * 4];
+    for (int y = 0; y < height; y += bh) {
+        for (int x = 0; x < width; x += bw) {
+            if (decoder) {
+                if (!decoder(src, block)) return false;
+            } else if (format == Format::TextureASTC) {
+                if (!basisu::astc::decompress(block, src, !file.IsLinearColor(), bw, bh)) return false;
+            } else {
+                std::memcpy(block, src, 4);
+                if (format == Format::TextureBGRA8) std::swap(block[0], block[2]);
+            }
+            CopyBlock(dest, block, x, y, width, height, bw, bh, rx, ry, file.FlipX(), file.FlipY());
+            src += file.BlockBytes();
         }
     }
+    return true;
 }
 
-
-void DataUtility::DecodeDXT1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-            bool block = decompressDXT1(srcData,decompBuffer);
-            srcData += 8;
-
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("DecodeDXT1 error %d x %d\n",xPos,yPos);
-            }
-        }
-    }
-}
-
-void DataUtility::DecodeDXT5(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-            bool block = decompressDXT5(srcData,decompBuffer);
-            srcData += 8;
-
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("DecodeDXT5 error %d x %d\n",xPos,yPos);
-            }
-        }
-    }
-
-}
-
-void DataUtility::DecodeBC7(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-            bool block = decompressBC7(srcData,decompBuffer);
-            srcData += 16;
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("DecodeBC7 error %d x %d\n",xPos,yPos);
-            }
-        }
-    }
-
-}
-
-void DataUtility::DecodeETC2_RGB(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-
-            bool block = decompressETC2RGB(srcData,decompBuffer);
-            srcData += 8;
-
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("Decode ETC2_RGB error %d x %d\n",xPos,yPos);
-            }
-        }
-    }
-}
-
-void DataUtility::DecodeETC2_RGBA1(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-            bool block = decompressETC2RGBA1(srcData,decompBuffer);
-            srcData += 8;
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("Decode ETC2_RGBA1 error %d x %d\n",xPos,yPos);
-            }
-        }
-    }
-}
-
-void DataUtility::DecodeETC2_RGBA8(int width,int height,int reductionX,int reductionY,uint8_t *dest,const uint8_t *srcData){
-    uint8_t decompBuffer[4*4*4];
-
-    for(int yPos=0;yPos < height; yPos += 4){
-        for(int xPos = 0;xPos < width; xPos += 4 ){
-            bool block = decompressETC2RGBA8(srcData,decompBuffer);
-            srcData += 8;
-            if(block){
-                DataUtility::CopyWithReductionImageBlock( dest,decompBuffer,
-                     xPos, yPos,
-                     width,height, 4, 4,
-                    reductionX , reductionY );
-            }else{
-                printf("Decode ETC2_RGBA8 error %d x %d\n",xPos,yPos);
-            }
-        }
+void DataUtility::YFlipRGBAImage(uint8_t* dest, const uint8_t* src, int width, int height) {
+    const int stride = width * 4;
+    for (int y = 0; y < height; ++y) {
+        std::memcpy(dest + (height - 1 - y) * stride, src + y * stride, stride);
     }
 }
