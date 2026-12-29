@@ -2,7 +2,7 @@
 
 ブラウザで2Dテクスチャを開き、ミップレベルごとにプレビューしてPNGに保存できます。ファイルはブラウザ内で処理します。
 
-[デモページを開く](https://wotakuro.github.io/RawTextureViewerForBrowser/)
+[デモページを開く](https://wotakuro.github.io/RawTextureViewerForBrowser/index.ja.html)
 
 ## 起動
 
@@ -12,7 +12,7 @@
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build
 ```
 
-[http://127.0.0.1:8000/](http://127.0.0.1:8000/) を開き、「ファイルを開く」から選択するか、画面にファイルをドロップします。WebAssemblyの読み込みにはHTTPサーバーを使います。
+[http://127.0.0.1:8000/index.ja.html](http://127.0.0.1:8000/index.ja.html) を開き、「ファイルを開く」から選択するか、画面にファイルをドロップします。WebAssemblyの読み込みにはHTTPサーバーを使います。
 
 ミップの0は最高解像度です。KTXの `KTXorientation` を反映し、必要に応じて「上下反転」で表示方向を切り替えられます。「PNGで保存」は表示中のミップと向きを使います。
 

@@ -9,6 +9,7 @@ function startViewer() {
     const name = document.getElementById("name");
     const info = document.getElementById("info");
     const status = document.getElementById("status");
+    const loadingMessage = status.textContent;
     let data;
     let canvas;
     let request = 0;
@@ -44,12 +45,12 @@ function startViewer() {
         clearPreview();
         data = null;
         name.textContent = selected.name;
-        status.textContent = "読み込み中…";
+        status.textContent = loadingMessage;
         mip.replaceChildren(new Option("0", 0));
         mip.disabled = flip.disabled = true;
         flip.checked = false;
         try {
-            if (selected.size > _imgExtGetBufferSize()) throw new Error("ファイルが64 MiBを超えています。");
+            if (selected.size > _imgExtGetBufferSize()) throw new Error(textureMessage("The file exceeds 64 MiB.", "ファイルが64 MiBを超えています。"));
             const bytes = await selected.arrayBuffer();
             if (id !== request) return;
             data = bytes;
@@ -87,7 +88,7 @@ function startViewer() {
         const filename = name.textContent.replace(/\.[^.]+$/, "") + "_mip" + mip.value + ".png";
         canvas.toBlob(blob => {
             if (!blob) {
-                status.textContent = "PNGを作成できませんでした。";
+                status.textContent = textureMessage("Could not create the PNG file.", "PNGを作成できませんでした。");
                 return;
             }
             const link = document.createElement("a");

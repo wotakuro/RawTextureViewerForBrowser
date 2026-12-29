@@ -14,9 +14,9 @@ The viewer loads WebAssembly over HTTP. From the project root, serve the prebuil
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Click **ファイルを開く** (Open file) to select a texture, or drag and drop it onto the page.
+Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Click **Open file** to select a texture, or drag and drop it onto the page.
 
-Mip level 0 has the highest resolution. The viewer honors the `KTXorientation` metadata in KTX files. Toggle **上下反転** (Flip vertically) to change the orientation. Click **PNGで保存** (Save as PNG) to export the displayed mip level in its current orientation.
+Mip level 0 has the highest resolution. The viewer honors the `KTXorientation` metadata in KTX files. Toggle **Flip vertically** to change the orientation. Click **Save as PNG** to export the displayed mip level in its current orientation.
 
 ## Supported formats
 

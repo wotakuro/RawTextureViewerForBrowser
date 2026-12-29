@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Raw Texture Viewer</title>
+    <link rel="stylesheet" href="viewer.css">
+    <script defer src="viewer.js"></script>
+    <script defer src="img_ext.js"></script>
+</head>
+<body>
+<main id="texture-viewer">
+    <header>
+        <h1>Raw Texture Viewer</h1>
+        <a href="index.html" hreflang="en" lang="en">English</a>
+        <input id="file" type="file" accept=".astc,.dds,.ktx,.ktx2" hidden>
+        <button id="open" disabled>ファイルを開く</button>
+        <label>ミップ <select id="mip" disabled><option>0</option></select></label>
+        <label><input type="checkbox" id="flip" disabled> 上下反転</label>
+        <button id="save" disabled>PNGで保存</button>
+    </header>
+    <section id="preview" class="empty" aria-label="プレビュー">
+        <div id="hint">
+            <strong>テクスチャをここにドロップ</strong>
+            ASTC · DDS · KTX · KTX2
+        </div>
+    </section>
+    <footer aria-live="polite">
+        <span id="name"></span>
+        <span id="info"></span>
+        <span id="status">読み込み中…</span>
+    </footer>
+</main>
+</body>
+</html>

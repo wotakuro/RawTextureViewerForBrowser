@@ -1,16 +1,20 @@
+function textureMessage(english, japanese) {
+    return globalThis.document?.documentElement.lang === "ja" ? japanese : english;
+}
+
 function DecodeImage(bin, imgExt, options = imgExt?.dataset ?? {}) {
     const size = bin.byteLength;
-    if (size > _imgExtGetBufferSize()) throw new Error("ファイルが64 MiBを超えています。");
+    if (size > _imgExtGetBufferSize()) throw new Error(textureMessage("The file exceeds 64 MiB.", "ファイルが64 MiBを超えています。"));
     const ptr = _imgExtGetWritePtr();
-    if (!ptr) throw new Error("メモリを確保できませんでした。");
+    if (!ptr) throw new Error(textureMessage("Could not allocate memory.", "メモリを確保できませんでした。"));
     Module.HEAPU8.set(new Uint8Array(bin), ptr);
     if (!_imgExtReadImageHeader(size)) {
-        throw new Error("未対応の形式か、ファイルの内容が不正です。");
+        throw new Error(textureMessage("The file format is unsupported or the file is invalid.", "未対応の形式か、ファイルの内容が不正です。"));
     }
     const mip = Number(options.mip ?? 0);
     const levels = _imgExtGetMipLevelNum();
     if (!Number.isInteger(mip) || mip < 0 || mip >= levels || !_imgExtExtractImageBody(mip, size)) {
-        throw new Error("指定されたミップレベルを読み込めません。");
+        throw new Error(textureMessage("Could not load the selected mip level.", "指定されたミップレベルを読み込めません。"));
     }
     const reductionX = Number.parseInt(options.reductionx, 10) || 1;
     const reductionY = Number.parseInt(options.reductiony, 10) || 1;
@@ -18,9 +22,9 @@ function DecodeImage(bin, imgExt, options = imgExt?.dataset ?? {}) {
     const width = _imgExtGetDestImgWidth();
     const height = _imgExtGetDestImgHeight();
     if (width * height * 4 > _imgExtGetBufferSize()) {
-        throw new Error("画像が大きすぎます。小さいミップレベルを選んでください。");
+        throw new Error(textureMessage("The image is too large. Select a lower-resolution mip level.", "画像が大きすぎます。小さいミップレベルを選んでください。"));
     }
-    if (!_imgExtDecodeImage()) throw new Error("テクスチャを展開できませんでした。");
+    if (!_imgExtDecodeImage()) throw new Error(textureMessage("Could not decode the texture.", "テクスチャを展開できませんでした。"));
     if (options.yflip === true || options.yflip === "true" || options.yflip === "1") {
         _imgExtYFlipRGBAImage();
     }
