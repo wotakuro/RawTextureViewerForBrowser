@@ -1,73 +1,10 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Raw Texture Viewer</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font: 14px/1.5 system-ui, sans-serif;
-            background: #17191d;
-            color: #f1f2f4;
-        }
-        main { min-height: 100dvh; display: flex; flex-direction: column; }
-        header, footer {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            padding: 16px 24px;
-            background: #212429;
-        }
-        h1 { font-size: 18px; margin: 0 auto 0 0; font-weight: 650; }
-        button, select {
-            color: inherit;
-            background: #30343b;
-            border: 1px solid #484c54;
-            border-radius: 6px;
-            font: inherit;
-            padding: 7px 12px;
-        }
-        button, select, label { cursor: pointer; }
-        button:hover:enabled, select:hover:enabled { background: #40454f; }
-        button:disabled, select:disabled, label:has(:disabled) { opacity: .45; cursor: default; }
-        #open { color: #14201e; background: #76dfc0; border-color: transparent; font-weight: 600; }
-        #open:hover:enabled { background: #9aedd5; }
-        #preview {
-            position: relative;
-            flex: 1;
-            display: grid;
-            place-items: center;
-            min-height: 240px;
-            margin: 18px;
-            border: 1px solid #383c43;
-            border-radius: 10px;
-            background: #1d2025;
-        }
-        #preview.empty { border-style: dashed; }
-        #preview.drag { border-color: #76dfc0; background: #202f2f; }
-        #hint { text-align: center; padding: 24px; color: #c2c7ce; }
-        #hint strong { display: block; font-size: 18px; margin-bottom: 8px; color: white; }
-        canvas {
-            position: absolute;
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            image-rendering: pixelated;
-            background: repeating-conic-gradient(#575b63 0 25%, #40444b 0 50%) 0 0 / 20px 20px;
-        }
-        footer { min-height: 60px; font-variant-numeric: tabular-nums; color: #c2c7ce; }
-        #name { color: white; overflow-wrap: anywhere; }
-        #status { color: #ffb5a7; }
-        input { accent-color: #76dfc0; vertical-align: middle; }
-        @media (max-width: 650px) {
-            header, footer { padding: 12px; gap: 10px; }
-            h1 { width: 100%; }
-            #preview { margin: 10px; }
-        }
-    </style>
+    <link rel="stylesheet" href="viewer.css">
     <script defer src="viewer.js"></script>
     <script defer src="img_ext.js"></script>
 </head>
@@ -75,22 +12,23 @@
 <main id="texture-viewer">
     <header>
         <h1>Raw Texture Viewer</h1>
+        <a href="index.ja.html" hreflang="ja" lang="ja">日本語</a>
         <input id="file" type="file" accept=".astc,.dds,.ktx,.ktx2" hidden>
-        <button id="open" disabled>ファイルを開く</button>
-        <label>ミップ <select id="mip" disabled><option>0</option></select></label>
-        <label><input type="checkbox" id="flip" disabled> 上下反転</label>
-        <button id="save" disabled>PNGで保存</button>
+        <button id="open" disabled>Open file</button>
+        <label>Mip level <select id="mip" disabled><option>0</option></select></label>
+        <label><input type="checkbox" id="flip" disabled> Flip vertically</label>
+        <button id="save" disabled>Save as PNG</button>
     </header>
-    <section id="preview" class="empty" aria-label="プレビュー">
+    <section id="preview" class="empty" aria-label="Preview">
         <div id="hint">
-            <strong>テクスチャをここにドロップ</strong>
+            <strong>Drop a texture here</strong>
             ASTC · DDS · KTX · KTX2
         </div>
     </section>
     <footer aria-live="polite">
         <span id="name"></span>
         <span id="info"></span>
-        <span id="status">読み込み中…</span>
+        <span id="status">Loading…</span>
     </footer>
 </main>
 </body>
