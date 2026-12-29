@@ -2,6 +2,8 @@
 
 ブラウザで2Dテクスチャを開き、ミップレベルごとにプレビューしてPNGに保存できます。ファイルはブラウザ内で処理します。
 
+[デモページを開く](https://wotakuro.github.io/RawTextureViewerForBrowser/)
+
 ## 起動
 
 ビルド済みの `build/` をプロジェクトのルートから配信します。
